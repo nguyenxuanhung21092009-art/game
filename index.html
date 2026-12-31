@@ -4407,7 +4407,7 @@ body.in-lobby #top,body.in-lobby #move,body.in-lobby #act,body.in-lobby #scope,b
 </head>
 <body>
 <div id="mapLoad" style="position:fixed;inset:0;z-index:2147483647;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px sans-serif;overflow-wrap:anywhere">Đang tải bản đồ…</div>
-<script>addEventListener("error",function(e){var b=document.getElementById("mapLoad");if(b&&e.message)b.textContent="Lỗi khởi động game: "+e.message+" — Kiểm tra mạng rồi tải lại trang."});</script><div id="wrap">
+<script>addEventListener("error",function(e){var b=document.getElementById("mapLoad");if(b&&e.message&&!b.dataset.err)b.dataset.err=1,b.textContent="Lỗi khởi động game: "+e.message+" — Kiểm tra mạng rồi tải lại trang."});</script><div id="wrap">
 <canvas id="c"></canvas>
 <div id="scope"></div><div id="cross"></div><div id="rdot"></div><div id="gBar" style="display:none;position:absolute;left:50%;top:60%;width:170px;margin-left:-85px;pointer-events:none;text-align:center;color:#e0f7ff;font:bold 10px sans-serif;text-shadow:0 0 3px #000"><div style="height:7px;border:1px solid #7dd3fc;background:rgba(0,0,0,.5);border-radius:4px;overflow:hidden"><div id="gFill" style="height:100%;width:0"></div></div><span id="gTxt"></span></div><div id="dmgDir"></div><div id="hurt"></div><div id="shFx" style="position:absolute;inset:0;pointer-events:none;z-index:13;opacity:0;box-shadow:inset 0 0 70px 18px rgba(56,189,248,.6)"></div><div id="toast"></div><div id="netBar" class="hidden" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:61;max-width:92vw;padding:10px 14px;border-radius:14px;background:rgba(15,23,42,.96);border:2px solid #38bdf8;color:#fff;font-size:13px;font-weight:800;text-align:center"></div><div id="prepBox" class="hidden" style="position:absolute;top:22%;left:50%;transform:translateX(-50%);z-index:16;pointer-events:none;text-align:center;text-shadow:0 2px 10px #000"><div style="font-size:13px;font-weight:800;color:#fde047">CHUẨN BỊ — HIỆP <span id="prepR"></span>/6</div><div id="prepN" style="font-size:72px;font-weight:900;color:#fff;line-height:1"></div></div><div id="bossBar" class="hidden" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(36vw,320px);z-index:14;pointer-events:none;text-align:center;font-size:11px;font-weight:900;color:#fecaca;text-shadow:0 1px 3px #000"><div id="bossName"></div><div class="bar" style="height:12px;border:1px solid rgba(255,255,255,.4)"><i id="bossHp" style="width:100%;background:linear-gradient(90deg,#7f1d1d,#ef4444)"></i></div></div><div id="editBar" class="hidden" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:45;background:rgba(15,23,42,.95);border:2px solid #fde047;border-radius:14px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:12px;font-weight:800;white-space:nowrap"><span>Kéo từng nút đến vị trí bạn muốn</span><button id="layDone" class="go active">💾 Lưu</button><button id="layRstE" class="go">↺ Mặc định</button><input id="fszE" type="range" min="60" max="160" value="100" title="Kích thước nút bắn" style="width:70px"></div>
 <div id="top">
@@ -7102,22 +7102,7 @@ setInterval(()=>{const m=inMatch(),l=m?buyLeft():0,sec=Math.ceil(l/1000),armOn=b
   document.querySelectorAll(".shopB").forEach(b=>b.style.display=m&&l<=0?"none":"");
   if(m&&l<=0&&armOn){show(0);toast("⏱ Hết thời gian mua súng")}},200);
 connect();
-})();
 
-})();
-</script>
-<script>
-(function(){
-function mk(box){var b=document.createElement("button");b.className="go";b.style.cssText="width:100%;margin-top:6px";b.textContent="📋 Sao chép link mời";
- b.onclick=function(){var u=location.href;if(!/#[dt]-/.test(u)){alert("Hãy bấm Tạo phòng trước, rồi sao chép link mời.");return}
-  var ok=function(){var el=document.getElementById("duSt");if(el)el.textContent="✅ Đã sao chép link mời, hãy gửi cho bạn bè.";var t=document.getElementById("teSt");if(t)t.textContent="✅ Đã sao chép link mời, hãy gửi cho bạn bè."};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,function(){prompt("Sao chép link này gửi cho bạn bè:",u)});else prompt("Sao chép link này gửi cho bạn bè:",u)};
- box.appendChild(b)}
-["duSt","teSt"].forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode)mk(e.parentNode)})})();
-
-</script>
-<div style="position:fixed;right:6px;bottom:2px;font:9px sans-serif;color:#94a3b8;pointer-events:none;z-index:40">Rigged and animated with Marrow by bxzex (marrowrig.com)</div>
-<style>@media (orientation:portrait) and (max-width:430px){#mm{position:fixed!important;right:8px!important;left:auto!important;top:118px!important;width:88px!important;height:88px!important}}</style><style>#crB.on{background:#d9a521!important;color:#141a10!important;box-shadow:0 0 0 3px #fff inset}#crB:active{transform:scale(.92)}</style><script>
 const MapManager={id:"ww2_front",version:1,url:"assets/wwii_front_v1.glb",ready:false,solids:[],hit:[],
  zones:{solo:[56,49],ffa:[57,49],v1:[28,28],v2:[57,40]},
  zone(){return this.zones[duel?(duelN>2?"v2":"v1"):ffa?"ffa":"solo"]},
@@ -7147,6 +7132,21 @@ const MapManager={id:"ww2_front",version:1,url:"assets/wwii_front_v1.glb",ready:
   if(MapManager.bad(p.x,p.z,.1)&&jy<.5)[p.x,p.z]=MapManager.free(p.x,p.z);
   p.x=Math.max(-z[0],Math.min(z[0],p.x));p.z=Math.max(-z[1],Math.min(z[1],p.z))}}
 MapManager.load();
+})();
+
+})();
 </script>
+<script>
+(function(){
+function mk(box){var b=document.createElement("button");b.className="go";b.style.cssText="width:100%;margin-top:6px";b.textContent="📋 Sao chép link mời";
+ b.onclick=function(){var u=location.href;if(!/#[dt]-/.test(u)){alert("Hãy bấm Tạo phòng trước, rồi sao chép link mời.");return}
+  var ok=function(){var el=document.getElementById("duSt");if(el)el.textContent="✅ Đã sao chép link mời, hãy gửi cho bạn bè.";var t=document.getElementById("teSt");if(t)t.textContent="✅ Đã sao chép link mời, hãy gửi cho bạn bè."};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,function(){prompt("Sao chép link này gửi cho bạn bè:",u)});else prompt("Sao chép link này gửi cho bạn bè:",u)};
+ box.appendChild(b)}
+["duSt","teSt"].forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode)mk(e.parentNode)})})();
+
+</script>
+<div style="position:fixed;right:6px;bottom:2px;font:9px sans-serif;color:#94a3b8;pointer-events:none;z-index:40">Rigged and animated with Marrow by bxzex (marrowrig.com)</div>
+<style>@media (orientation:portrait) and (max-width:430px){#mm{position:fixed!important;right:8px!important;left:auto!important;top:118px!important;width:88px!important;height:88px!important}}</style><style>#crB.on{background:#d9a521!important;color:#141a10!important;box-shadow:0 0 0 3px #fff inset}#crB:active{transform:scale(.92)}</style>
 </body>
 </html>
