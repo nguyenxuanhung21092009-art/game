@@ -4406,7 +4406,8 @@ body.in-lobby #top,body.in-lobby #move,body.in-lobby #act,body.in-lobby #scope,b
 #wbar{position:fixed;left:0;right:0;bottom:calc(1px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;display:flex;gap:3px;padding:2px;background:rgba(8,12,18,.45);border-radius:6px;pointer-events:auto;z-index:21;touch-action:none}.ws{width:58px;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.18);border-radius:4px;background:rgba(0,0,0,.35);color:#e5e7eb;font:bold 10px sans-serif;user-select:none}.ws svg{width:40px;height:18px;fill:currentColor}.ws.on{border-color:#facc15;color:#fde047;background:rgba(250,204,21,.22);box-shadow:0 0 8px #facc15}.ws.low b{color:#f87171}</style>
 </head>
 <body>
-<div id="wrap">
+<div id="mapLoad" style="position:fixed;inset:0;z-index:2147483647;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px sans-serif;overflow-wrap:anywhere">Đang tải bản đồ…</div>
+<script>addEventListener("error",function(e){var b=document.getElementById("mapLoad");if(b&&e.message)b.textContent="Lỗi khởi động game: "+e.message+" — Kiểm tra mạng rồi tải lại trang."});</script><div id="wrap">
 <canvas id="c"></canvas>
 <div id="scope"></div><div id="cross"></div><div id="rdot"></div><div id="gBar" style="display:none;position:absolute;left:50%;top:60%;width:170px;margin-left:-85px;pointer-events:none;text-align:center;color:#e0f7ff;font:bold 10px sans-serif;text-shadow:0 0 3px #000"><div style="height:7px;border:1px solid #7dd3fc;background:rgba(0,0,0,.5);border-radius:4px;overflow:hidden"><div id="gFill" style="height:100%;width:0"></div></div><span id="gTxt"></span></div><div id="dmgDir"></div><div id="hurt"></div><div id="shFx" style="position:absolute;inset:0;pointer-events:none;z-index:13;opacity:0;box-shadow:inset 0 0 70px 18px rgba(56,189,248,.6)"></div><div id="toast"></div><div id="netBar" class="hidden" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:61;max-width:92vw;padding:10px 14px;border-radius:14px;background:rgba(15,23,42,.96);border:2px solid #38bdf8;color:#fff;font-size:13px;font-weight:800;text-align:center"></div><div id="prepBox" class="hidden" style="position:absolute;top:22%;left:50%;transform:translateX(-50%);z-index:16;pointer-events:none;text-align:center;text-shadow:0 2px 10px #000"><div style="font-size:13px;font-weight:800;color:#fde047">CHUẨN BỊ — HIỆP <span id="prepR"></span>/6</div><div id="prepN" style="font-size:72px;font-weight:900;color:#fff;line-height:1"></div></div><div id="bossBar" class="hidden" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(36vw,320px);z-index:14;pointer-events:none;text-align:center;font-size:11px;font-weight:900;color:#fecaca;text-shadow:0 1px 3px #000"><div id="bossName"></div><div class="bar" style="height:12px;border:1px solid rgba(255,255,255,.4)"><i id="bossHp" style="width:100%;background:linear-gradient(90deg,#7f1d1d,#ef4444)"></i></div></div><div id="editBar" class="hidden" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:45;background:rgba(15,23,42,.95);border:2px solid #fde047;border-radius:14px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-size:12px;font-weight:800;white-space:nowrap"><span>Kéo từng nút đến vị trí bạn muốn</span><button id="layDone" class="go active">💾 Lưu</button><button id="layRstE" class="go">↺ Mặc định</button><input id="fszE" type="range" min="60" max="160" value="100" title="Kích thước nút bắn" style="width:70px"></div>
 <div id="top">
@@ -7124,8 +7125,9 @@ const MapManager={id:"ww2_front",version:1,url:"assets/wwii_front_v1.glb",ready:
  free(x,z){for(let d=0;d<20;d+=.5)for(let a=0;a<6.28;a+=.4){const X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(!this.bad(X,Z,.6))return[X,Z]}return[x,z]},
  apply(){if(!this.ready)return;solids.length=0;for(const s of this.solids)solids.push(s);blockers.length=0;blockers.push(...this.hit);window.RM=[];
   for(const o of this.old)o.visible=false;const z=this.zone();BND=Math.max(z[0],z[1])},
- load(){const box=document.createElement("div");box.style.cssText="position:fixed;inset:0;z-index:99999;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:16px sans-serif";box.textContent="Đang tải bản đồ…";document.body.appendChild(box);
-  new THREE.GLTFLoader().load(this.url,g=>{const root=this.root=g.scene,ms={};
+ fail(t){const b=document.getElementById("mapLoad");b.style.display="flex";b.textContent="Lỗi bản đồ: "+t+" — Hãy tải lại trang."},
+ async load(){const box=document.getElementById("mapLoad"),url=new URL(this.url,document.baseURI).href;scene.visible=false;
+  const ok=g=>{try{const root=this.root=g.scene,ms={};
    this.old=scene.children.filter(o=>o.visible&&o!==cam&&!o.isLight&&!clouds.includes(o));
    root.traverse(o=>{if(!o.isMesh)return;const m=o.material;o.material=ms[m.uuid]||(ms[m.uuid]=new THREE.MeshLambertMaterial({map:m.map,emissive:0xffffff,emissiveMap:m.emissiveMap,transparent:m.transparent,opacity:m.opacity}));o.receiveShadow=true;o.castShadow=!m.transparent});
    const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:0x5b5340}));floor.rotation.x=-Math.PI/2;floor.position.y=-.03;root.add(floor);
@@ -7133,11 +7135,15 @@ const MapManager={id:"ww2_front",version:1,url:"assets/wwii_front_v1.glb",ready:
    list.forEach(([x,z,hw,hd,h],i)=>{this.solids.push({x,z,hw,hd,h,y0:0});q.position.set(x,h/2,z);q.scale.set(hw*2,h,hd*2);q.updateMatrix();inst.setMatrixAt(i,q.matrix)});
    inst.visible=false;root.add(inst);scene.add(root);this.hit=[floor,inst];
    [[50,0],[46,40],[0,44],[-46,40],[-50,0],[-46,-40],[0,-44],[46,-40]].forEach((s,i)=>{const f=this.free(...s);FFA_SP[i][0]=f[0];FFA_SP[i][1]=f[1]});
-   this.ready=true;applyMapMode();box.remove()},
-  e=>{if(e.total)box.textContent="Đang tải bản đồ… "+Math.round(e.loaded/e.total*100)+"%"},
-  ()=>{box.textContent="Không tải được bản đồ. Hãy kiểm tra thư mục assets rồi tải lại trang."})}};
+   scene.visible=true;this.ready=true;applyMapMode();box.remove()}catch(e){scene.visible=false;this.fail("không dựng được cảnh ("+e.message+")")}};
+  try{const r=await fetch(url,{cache:"no-cache"});
+   if(!r.ok)return this.fail("HTTP "+r.status+" khi tải "+url);
+   const data=await r.arrayBuffer();
+   if(data.byteLength<12||new DataView(data).getUint32(0,true)!==0x46546C67)return this.fail("tệp tại "+url+" không phải GLB ("+data.byteLength+" byte)");
+   new THREE.GLTFLoader().parse(data,"",ok,e=>this.fail("GLB hỏng ("+(e.message||e)+")"))}
+  catch(e){this.fail("không tải được "+url+" ("+e.message+")")}}};
 {const am=applyMapMode;applyMapMode=function(){am();MapManager.apply()};
- const up=update;update=function(dt){up(dt);if(!MapManager.ready)return;const z=MapManager.zone();
+ const up=update;update=function(dt){if(!MapManager.ready)return;up(dt);const z=MapManager.zone();
   if(MapManager.bad(p.x,p.z,.1)&&jy<.5)[p.x,p.z]=MapManager.free(p.x,p.z);
   p.x=Math.max(-z[0],Math.min(z[0],p.x));p.z=Math.max(-z[1],Math.min(z[1],p.z))}}
 MapManager.load();
